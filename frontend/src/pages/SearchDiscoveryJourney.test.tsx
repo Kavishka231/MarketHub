@@ -3,6 +3,7 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { MemoryRouter } from "react-router-dom";
 import App from "../App";
 import * as productApi from "../api/products";
+import * as reviewApi from "../api/reviews";
 import * as wishlistApi from "../api/wishlist";
 import { AuthProvider } from "../features/auth/AuthContext";
 import { saveAuth } from "../features/auth/authStorage";
@@ -17,6 +18,12 @@ vi.mock("../api/wishlist", () => ({
   fetchWishlist: vi.fn(),
   addWishlistProduct: vi.fn(),
   removeWishlistProduct: vi.fn(),
+}));
+vi.mock("../api/reviews", () => ({
+  fetchProductReviews: vi.fn(),
+  createProductReview: vi.fn(),
+  updateProductReview: vi.fn(),
+  deleteProductReview: vi.fn(),
 }));
 
 const product: Product = {
@@ -70,6 +77,10 @@ beforeEach(() => {
     size: 12,
     totalElements: 0,
     totalPages: 0,
+  });
+  vi.mocked(reviewApi.fetchProductReviews).mockResolvedValue({
+    content: [], page: 0, size: 10, totalElements: 0, totalPages: 0,
+    averageRating: 0, reviewCount: 0,
   });
 });
 

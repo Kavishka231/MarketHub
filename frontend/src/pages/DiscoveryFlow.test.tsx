@@ -2,6 +2,7 @@ import { fireEvent, render, screen } from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { MemoryRouter } from "react-router-dom";
 import * as api from "../api/products";
+import * as reviewApi from "../api/reviews";
 import App from "../App";
 import { AuthProvider } from "../features/auth/AuthContext";
 import type { PageResponse, Product } from "../types/marketplace";
@@ -10,6 +11,12 @@ vi.mock("../api/products", () => ({
   fetchProducts: vi.fn(),
   fetchProduct: vi.fn(),
   fetchCategories: vi.fn(),
+}));
+vi.mock("../api/reviews", () => ({
+  fetchProductReviews: vi.fn(),
+  createProductReview: vi.fn(),
+  updateProductReview: vi.fn(),
+  deleteProductReview: vi.fn(),
 }));
 
 const tea: Product = {
@@ -57,6 +64,10 @@ beforeEach(() => {
   ]);
   vi.mocked(api.fetchProducts).mockResolvedValue(page([tea]));
   vi.mocked(api.fetchProduct).mockResolvedValue(tea);
+  vi.mocked(reviewApi.fetchProductReviews).mockResolvedValue({
+    content: [], page: 0, size: 10, totalElements: 0, totalPages: 0,
+    averageRating: 0, reviewCount: 0,
+  });
 });
 
 it("browses a category and opens its product", async () => {
