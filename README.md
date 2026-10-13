@@ -9,7 +9,8 @@ MarketHub is a full-stack, multi-vendor marketplace implemented as a modular mon
 - Customer registration, login, JWT session restoration, and role-protected routes
 - Product browsing, search, filtering, sorting, pagination, category pages, vendor storefronts, and related products
 - Product reviews and ratings, including create, update, and delete operations for eligible customers
-- Cart quantity management, saved addresses during checkout, and cash-on-delivery checkout
+- Customer profile editing and full saved-address management
+- Cart quantity management, saved-address selection during checkout, and cash-on-delivery checkout
 - Order history, order details, eligible order cancellation, and stock restoration
 - Wishlist management and a customer account summary
 
@@ -183,9 +184,7 @@ docker compose --profile monitoring config --quiet
 
 - Checkout supports cash on delivery only; there is no online payment provider integration.
 - Products accept a single image URL; image upload and multi-image galleries are not implemented.
-- The frontend can select and create addresses during checkout, but it has no standalone address-management page.
 - Vendor application and administrator category management are available through the API but do not have frontend management screens.
-- Vendor store profile editing and customer profile/password management are not implemented in the frontend.
+- Vendor store profile editing and customer password management are not implemented in the frontend.
 - The Playwright suite currently covers a single mocked public-discovery flow; broader browser-level customer, vendor, and administrator journeys remain to be added.
 - No development users or administrator account are seeded automatically.
-

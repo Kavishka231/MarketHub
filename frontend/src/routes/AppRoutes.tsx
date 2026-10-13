@@ -25,6 +25,7 @@ const AdminVendorsPage = lazy(() => import("../pages/AdminVendorsPage"));
 const CartPage = lazy(() => import("../pages/CartPage"));
 const CategoryPage = lazy(() => import("../pages/CategoryPage"));
 const CheckoutPage = lazy(() => import("../pages/CheckoutPage"));
+const CustomerProfilePage = lazy(() => import("../pages/CustomerProfilePage"));
 const NotFoundPage = lazy(() => import("../pages/NotFoundPage"));
 const OrderDetailPage = lazy(() => import("../pages/OrderDetailPage"));
 const OrdersPage = lazy(() => import("../pages/OrdersPage"));
@@ -62,6 +63,7 @@ export default function AppRoutes() {
               <Route index element={<AccountDashboardPage />} />
               <Route path="cart" element={<CartPage />} />
               <Route path="checkout" element={<CheckoutPage />} />
+              <Route path="profile" element={<CustomerProfilePage />} />
               <Route path="orders" element={<OrdersPage />} />
               <Route path="orders/:orderId" element={<OrderDetailPage />} />
               <Route path="wishlist" element={<WishlistPage />} />
