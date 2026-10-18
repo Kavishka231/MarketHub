@@ -27,3 +27,32 @@ test("public discovery loads and preserves marketplace navigation", async ({ pag
   await expect(page).toHaveURL(/\/products$/);
   await expect(page.getByRole("heading", { name: /products/i })).toBeVisible();
 });
+
+test("category shortcuts open the selected public category", async ({ page }) => {
+  await page.goto("/");
+
+  await page.getByRole("link", { name: "Electronics" }).click();
+
+  await expect(page).toHaveURL(/\/categories\/7$/);
+  await expect(page.getByRole("heading", { name: "Electronics" })).toBeVisible();
+  await expect(page.getByText("No public products are available in this category yet.")).toBeVisible();
+});
+
+test("product search updates the shareable URL and can be cleared", async ({ page }) => {
+  await page.goto("/products");
+
+  const searchRequest = page.waitForRequest((request) => {
+    const url = new URL(request.url());
+    return url.pathname === "/api/products" && url.searchParams.get("search") === "tea";
+  });
+  await page.getByLabel("Search products").fill("  tea  ");
+  await searchRequest;
+
+  await expect(page).toHaveURL(/\/products\?q=tea$/);
+  await expect(page.getByLabel("Active filters")).toContainText("Search: tea");
+
+  await page.getByRole("button", { name: "Clear search" }).click();
+
+  await expect(page).toHaveURL(/\/products$/);
+  await expect(page.getByLabel("Active filters")).toHaveCount(0);
+});
