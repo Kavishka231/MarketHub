@@ -1,6 +1,7 @@
 import { Link } from "react-router-dom";
 import ProductGrid from "../components/marketplace/ProductGrid";
 import { useCategories, useProducts } from "../hooks/useMarketplace";
+import { normalizeApiError } from "../utils/apiError";
 
 export default function HomePage() {
   const categories = useCategories();
@@ -24,6 +25,16 @@ export default function HomePage() {
         <h2 className="text-2xl font-bold">Browse categories</h2>
         {categories.isLoading ? (
           <p className="mt-4">Loading categories…</p>
+        ) : categories.isError ? (
+          <section className="mt-6 rounded-xl border border-red-200 bg-red-50 p-6" role="alert">
+            <h3 className="font-bold text-red-800">Categories could not be loaded</h3>
+            <p className="mt-2 text-sm text-red-700">
+              {normalizeApiError(categories.error, "Please try again.").message}
+            </p>
+            <button className="mt-4 rounded bg-red-700 px-4 py-2 text-sm font-semibold text-white" onClick={() => categories.refetch()} type="button">
+              Try categories again
+            </button>
+          </section>
         ) : categories.data?.length ? (
           <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
             {categories.data.map((category) => (
@@ -48,6 +59,16 @@ export default function HomePage() {
         </div>
         {newest.isLoading ? (
           <p className="mt-6">Loading new arrivals…</p>
+        ) : newest.isError ? (
+          <section className="mt-6 rounded-xl border border-red-200 bg-red-50 p-6" role="alert">
+            <h3 className="font-bold text-red-800">New arrivals could not be loaded</h3>
+            <p className="mt-2 text-sm text-red-700">
+              {normalizeApiError(newest.error, "Please try again.").message}
+            </p>
+            <button className="mt-4 rounded bg-red-700 px-4 py-2 text-sm font-semibold text-white" onClick={() => newest.refetch()} type="button">
+              Try new arrivals again
+            </button>
+          </section>
         ) : newest.data?.content.length ? (
           <div className="mt-6"><ProductGrid products={newest.data.content} /></div>
         ) : (
