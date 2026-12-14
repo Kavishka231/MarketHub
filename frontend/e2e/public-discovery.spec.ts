@@ -9,12 +9,12 @@ const emptyPage = {
 };
 
 test.beforeEach(async ({ page }) => {
-  await page.route("**/api/categories", (route) =>
+  await page.route((url) => url.pathname === "/api/categories", (route) =>
     route.fulfill({
       json: [{ id: 7, name: "Electronics", description: "Devices and accessories" }],
     }),
   );
-  await page.route("**/api/products**", (route) => route.fulfill({ json: emptyPage }));
+  await page.route((url) => url.pathname === "/api/products", (route) => route.fulfill({ json: emptyPage }));
 });
 
 test("public discovery loads and preserves marketplace navigation", async ({ page }) => {
