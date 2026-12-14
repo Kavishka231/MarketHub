@@ -14,6 +14,7 @@ const AccountDashboardPage = lazy(() => import("../pages/AccountDashboardPage"))
 const AdminDashboardPage = lazy(() => import("../pages/AdminDashboardPage"));
 const AdminAuditLogsPage = lazy(() => import("../pages/AdminAuditLogsPage"));
 const AdminAuditLogDetailPage = lazy(() => import("../pages/AdminAuditLogDetailPage"));
+const AdminCategoriesPage = lazy(() => import("../pages/AdminCategoriesPage"));
 const AdminOrderDetailPage = lazy(() => import("../pages/AdminOrderDetailPage"));
 const AdminOrdersPage = lazy(() => import("../pages/AdminOrdersPage"));
 const AdminProductDetailPage = lazy(() => import("../pages/AdminProductDetailPage"));
@@ -37,6 +38,7 @@ const VendorOrdersPage = lazy(() => import("../pages/VendorOrdersPage"));
 const VendorProductFormPage = lazy(() => import("../pages/VendorProductFormPage"));
 const VendorProductsPage = lazy(() => import("../pages/VendorProductsPage"));
 const VendorStorefrontPage = lazy(() => import("../pages/VendorStorefrontPage"));
+const VendorApplicationPage = lazy(() => import("../pages/VendorApplicationPage"));
 const WishlistPage = lazy(() => import("../pages/WishlistPage"));
 
 function PageLoader() {
@@ -67,6 +69,7 @@ export default function AppRoutes() {
               <Route path="orders" element={<OrdersPage />} />
               <Route path="orders/:orderId" element={<OrderDetailPage />} />
               <Route path="wishlist" element={<WishlistPage />} />
+              <Route path="vendor-application" element={<VendorApplicationPage />} />
             </Route>
           </Route>
           <Route element={<RoleRoute roles={["VENDOR"]} />}>
@@ -88,6 +91,7 @@ export default function AppRoutes() {
               <Route path="vendors/:vendorId" element={<AdminVendorDetailPage />} />
               <Route path="products" element={<AdminProductsPage />} />
               <Route path="products/:productId" element={<AdminProductDetailPage />} />
+              <Route path="categories" element={<AdminCategoriesPage />} />
               <Route path="orders" element={<AdminOrdersPage />} />
               <Route path="orders/:orderId" element={<AdminOrderDetailPage />} />
               <Route path="audit-logs" element={<AdminAuditLogsPage />} />
