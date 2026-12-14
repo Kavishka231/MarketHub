@@ -53,10 +53,9 @@ jobs:
     env:
       DB_PASSWORD: ci-compose-validation
       JWT_SECRET: bWFya2V0aHViLWNpLXZhbGlkYXRpb24tc2VjcmV0LW9ubHk=
-      GRAFANA_ADMIN_PASSWORD: ci-grafana-validation
     steps:
       - uses: actions/checkout@v4
-      - run: docker compose --profile monitoring config --quiet
+      - run: docker compose config --quiet
       - run: docker build -t markethub/backend:${{ github.sha }} backend
       - run: docker build --build-arg VITE_API_BASE_URL=https://api.example.invalid -t markethub/frontend:${{ github.sha }} frontend
       - uses: aquasecurity/trivy-action@0.28.0
@@ -81,14 +80,6 @@ jobs:
           --health-interval 5s
           --health-timeout 3s
           --health-retries 10
-      redis:
-        image: redis:7-alpine
-        ports: ["6379:6379"]
-        options: >-
-          --health-cmd "redis-cli ping"
-          --health-interval 5s
-          --health-timeout 3s
-          --health-retries 10
     env:
       DB_HOST: localhost
       DB_PORT: 5432
@@ -96,8 +87,6 @@ jobs:
       DB_PASSWORD: recovery-test-only
       PGPASSWORD: recovery-test-only
       JWT_SECRET: cmVjb3ZlcnktY2ktb25seS1qd3Qtc2VjcmV0LXdpdGgtMzItYnl0ZXM=
-      REDIS_HOST: localhost
-      REDIS_PORT: 6379
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v4

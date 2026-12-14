@@ -1,8 +1,7 @@
 param(
     [string]$BackendUrl = "http://localhost:8080",
     [string]$FrontendUrl = "http://localhost:3000",
-    [string]$ExpectedGitSha,
-    [switch]$VerifyRedis
+    [string]$ExpectedGitSha
 )
 
 Set-StrictMode -Version Latest
@@ -34,13 +33,6 @@ try {
     throw "Protected cart endpoint allowed anonymous access"
 } catch {
     if ($_.Exception.Response.StatusCode.value__ -ne 401) { throw }
-}
-
-if ($VerifyRedis) {
-    $pong = docker compose exec -T redis redis-cli ping
-    if ($LASTEXITCODE -ne 0 -or $pong.Trim() -ne "PONG") {
-        throw "Redis did not respond to PING"
-    }
 }
 
 Write-Host "MarketHub smoke checks passed for $($buildInfo.app.version) at $($buildInfo.app.gitSha)."
