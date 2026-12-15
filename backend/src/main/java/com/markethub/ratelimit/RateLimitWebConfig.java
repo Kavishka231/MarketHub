@@ -7,9 +7,9 @@ import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
 @Configuration
 public class RateLimitWebConfig implements WebMvcConfigurer {
 
-    private final DistributedRateLimitInterceptor interceptor;
+    private final LocalRateLimitInterceptor interceptor;
 
-    public RateLimitWebConfig(DistributedRateLimitInterceptor interceptor) {
+    public RateLimitWebConfig(LocalRateLimitInterceptor interceptor) {
         this.interceptor = interceptor;
     }
 

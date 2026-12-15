@@ -25,9 +25,16 @@ public class CategoryService {
                 .toList();
     }
 
+    @Transactional(readOnly = true)
+    public List<AdminCategoryResponse> listAll() {
+        return categoryRepository.findAllByOrderByNameAsc().stream()
+                .map(AdminCategoryResponse::from)
+                .toList();
+    }
+
     @CacheEvict(value = "activeCategories", allEntries = true)
     @Transactional
-    public CategoryResponse create(CategoryRequest request) {
+    public AdminCategoryResponse create(CategoryRequest request) {
         String name = normalizeName(request.name());
         String slug = CategorySlugGenerator.generate(name);
         ensureUnique(name, slug);
@@ -38,7 +45,7 @@ public class CategoryService {
 
     @CacheEvict(value = "activeCategories", allEntries = true)
     @Transactional
-    public CategoryResponse update(Long categoryId, CategoryRequest request) {
+    public AdminCategoryResponse update(Long categoryId, CategoryRequest request) {
         Category category = findCategory(categoryId);
         String name = normalizeName(request.name());
         String slug = CategorySlugGenerator.generate(name);
@@ -52,15 +59,15 @@ public class CategoryService {
 
     @CacheEvict(value = "activeCategories", allEntries = true)
     @Transactional
-    public CategoryResponse setActive(Long categoryId, boolean active) {
+    public AdminCategoryResponse setActive(Long categoryId, boolean active) {
         Category category = findCategory(categoryId);
         category.setActive(active);
-        return CategoryResponse.from(categoryRepository.saveAndFlush(category));
+        return AdminCategoryResponse.from(categoryRepository.saveAndFlush(category));
     }
 
-    private CategoryResponse save(Category category) {
+    private AdminCategoryResponse save(Category category) {
         try {
-            return CategoryResponse.from(categoryRepository.saveAndFlush(category));
+            return AdminCategoryResponse.from(categoryRepository.saveAndFlush(category));
         } catch (DataIntegrityViolationException exception) {
             throw new DuplicateCategoryException();
         }

@@ -1,108 +1,148 @@
 # MarketHub
 
-MarketHub is a full-stack, multi-vendor marketplace implemented as a modular monolith. It combines a Spring Boot API with a React client and includes PostgreSQL persistence, Redis-backed rate limiting, JWT authentication, role-based access control, operational monitoring, database recovery scripts, and CI verification.
+MarketHub is a full-stack, multi-vendor marketplace built as a modular monolith. It is an internship-level portfolio project focused on clear role-based workflows, transactional correctness, practical security, automated testing, and straightforward deployment.
+
+The application combines a Spring Boot API, a React client, PostgreSQL persistence, Flyway migrations, JWT authentication, local rate limiting, Docker Compose, recovery tooling, and continuous integration.
+
+## Architecture
+
+```text
+React + TypeScript client
+          |
+          | JSON over HTTP with JWT authentication
+          v
+Spring Boot modular monolith
+  auth | users | vendors | products | cart | orders | reviews | admin
+          |
+          v
+PostgreSQL + Flyway migrations
+```
+
+The backend is a single deployable service organized by business module. Spring Security enforces customer, vendor, and administrator permissions. Checkout and cancellation use database transactions and row locking to preserve inventory consistency. The frontend uses route-level role protection and TanStack Query for server state.
 
 ## Implemented features
 
-### Public and customer experience
+### Public and customer
 
-- Customer registration, login, JWT session restoration, and role-protected routes
+- Customer registration, login, JWT session restoration, and protected routes
 - Product browsing, search, filtering, sorting, pagination, category pages, vendor storefronts, and related products
-- Product reviews and ratings, including create, update, and delete operations for eligible customers
-- Cart quantity management, saved addresses during checkout, and cash-on-delivery checkout
-- Order history, order details, eligible order cancellation, and stock restoration
-- Wishlist management and a customer account summary
+- Product review and rating creation, editing, and deletion for eligible customers
+- Customer profile and saved-address management
+- Cart quantity management and availability validation
+- Cash-on-delivery checkout with transactional stock updates
+- Order history, order details, eligible cancellation, and stock restoration
+- Wishlist management and customer account summary
+- Vendor application submission and application-status display
 
-### Vendor experience
+### Vendor
 
-- Vendor application and profile retrieval through the API
-- Vendor dashboard with product, order, and recent-page sales summaries
-- Product listing, creation, editing, stock management, and archiving
-- Vendor-specific order listing and details
+- Administrator-reviewed vendor onboarding
+- Vendor dashboard with product, order, and sales summaries
+- Product creation, editing, stock management, and archiving
+- Vendor-specific order listing and order details
 - Controlled order-item status transitions
 
-### Administrator experience
+### Administrator
 
-- Operational dashboard with user, vendor, product, order, and delivered-sales totals
+- Dashboard with user, vendor, product, order, and delivered-sales totals
 - User inspection, filtering, enablement, and disablement
-- Vendor application review, approval, rejection, and suspension
+- Vendor application approval, rejection, and suspension
 - Product inspection, filtering, and deactivation
 - Order inspection and filtering
-- Category creation, update, activation, and deactivation through the API
+- Category creation, editing, activation, and deactivation
 - Searchable audit logs and audit-log details
+- Secure first-administrator bootstrap during application startup
 
-### Platform capabilities
+### Platform
 
-- Flyway database migrations and database indexes for common query paths
-- Redis-backed distributed rate limiting with a controlled fallback
-- Health, readiness, build-information, and Prometheus endpoints
-- Prometheus alert rules and a provisioned Grafana dashboard
+- PostgreSQL schema management through Flyway
+- Database constraints, optimistic versioning, and query-path indexes
+- In-process fixed-window rate limits for sensitive mutation endpoints
+- Health, readiness, and build-information endpoints
 - Docker images and Docker Compose orchestration
-- PowerShell scripts for backup, restore, recovery verification, releases, deployment, and smoke testing
-- GitHub Actions checks for backend, frontend, E2E, infrastructure, recovery, security scanning, and release artifacts
+- Database backup, restore, and recovery-verification scripts
+- GitHub Actions verification for backend, frontend, E2E, infrastructure, recovery, security scanning, and release artifacts
 
-## Technology
+## Technology stack
 
-- Backend: Java 17, Spring Boot 3, Spring Security, Spring Data JPA, PostgreSQL, Redis, Flyway, Maven
+- Backend: Java 17, Spring Boot 3, Spring Security, Spring Data JPA, Flyway, Maven
+- Database: PostgreSQL 16; H2 for automated backend tests
 - Frontend: React 18, TypeScript, Vite, React Router, TanStack Query, React Hook Form, Zod, Tailwind CSS
 - Testing: JUnit, Spring Boot Test, Vitest, Testing Library, Playwright
-- Operations: Docker Compose, Prometheus, Grafana, GitHub Actions
+- Operations: Docker Compose, PowerShell, GitHub Actions
 
 ## Prerequisites
 
-For local development, install:
-
-- Java 17 and Maven 3.9+
+- Java 17
+- Maven 3.9+
 - Node.js 22 and npm
-- Docker with Docker Compose (for PostgreSQL, Redis, or the complete stack)
-- PowerShell 7 only when using the operational scripts in `scripts/`
+- Docker with Docker Compose
+- PowerShell 7 only for the scripts under `scripts/`
 
 ## Environment configuration
 
-Copy the example files before starting the relevant environment:
+Create local environment files:
 
 ```bash
 cp .env.example .env
 cp frontend/.env.example frontend/.env.local
 ```
 
-The root `.env` is read by Docker Compose. Vite reads `frontend/.env.local`. Replace all development-only passwords and secrets before using a shared or deployed environment.
+On Windows PowerShell:
 
-The backend reads these variables directly from its process environment:
+```powershell
+Copy-Item .env.example .env
+Copy-Item frontend/.env.example frontend/.env.local
+```
 
-| Variable | Required | Default or purpose |
+Never commit `.env` or `frontend/.env.local`. Replace the example development values before using a shared environment.
+
+| Variable | Required | Purpose/default |
 | --- | --- | --- |
-| `JWT_SECRET` | Yes | Base64-encoded key containing at least 32 decoded bytes |
-| `DB_HOST` | No | `localhost` |
-| `DB_PORT` | No | `5432` |
-| `DB_NAME` | No | `markethub` |
-| `DB_USERNAME` | No | `markethub` |
-| `DB_PASSWORD` | No for direct local startup | `markethub`; required explicitly by Docker Compose |
-| `REDIS_HOST` | No | `localhost` |
-| `REDIS_PORT` | No | `6379` |
-| `REDIS_PASSWORD` | No | Empty |
-| `ALLOWED_ORIGINS` | No | `http://localhost:5173` for direct local startup |
-| `JWT_EXPIRATION_MINUTES` | No | `60` |
-| `GIT_SHA`, `BUILD_TIME`, `APP_ENVIRONMENT` | No | Runtime build metadata |
+| `JWT_SECRET` | Yes | Base64 key containing at least 32 decoded bytes |
+| `DB_HOST` | No | PostgreSQL host; defaults to `localhost` |
+| `DB_PORT` | No | Defaults to `5432` |
+| `DB_NAME` | No | Defaults to `markethub` |
+| `DB_USERNAME` | No | Defaults to `markethub` |
+| `DB_PASSWORD` | Docker: yes | Direct startup defaults to `markethub`; Compose requires an explicit value |
+| `ALLOWED_ORIGINS` | No | Comma-separated browser origins; direct startup defaults to `http://localhost:5173` |
+| `JWT_EXPIRATION_MINUTES` | No | Defaults to `60` |
+| `INITIAL_ADMIN_EMAIL` | No | One-time administrator bootstrap email |
+| `INITIAL_ADMIN_PASSWORD` | No | One-time administrator bootstrap password |
+| `VITE_API_BASE_URL` | Production build: yes | Browser-visible API base URL |
+| `GIT_SHA`, `BUILD_TIME`, `APP_ENVIRONMENT` | No | Build metadata shown by the info endpoint |
 
-The frontend uses `VITE_API_BASE_URL`. Development defaults to `http://localhost:8080`; production builds require an absolute HTTP(S) value.
+## First administrator
+
+Public registration always creates a customer. Administrator registration is not exposed through the API.
+
+For the first application start, set both bootstrap variables:
+
+```text
+INITIAL_ADMIN_EMAIL=admin@example.com
+INITIAL_ADMIN_PASSWORD=replace-with-a-unique-password
+```
+
+The password must contain 12–72 characters with at least one letter and one digit. At startup, MarketHub creates an active administrator only when no administrator exists. It refuses to elevate an existing customer or vendor account. Later starts skip creation once an administrator exists.
+
+After the first successful start and login, remove both variables from the environment. If only one variable is supplied or the values are invalid, startup fails with a configuration error instead of creating an insecure account.
 
 ## Local development
 
-Start PostgreSQL and Redis after creating the root `.env`:
+Start only PostgreSQL through Docker:
 
 ```bash
-docker compose up -d database redis
+docker compose up -d database
 ```
 
-Export `JWT_SECRET` and any database overrides from `.env` into your shell, then start the API:
+Set `JWT_SECRET` and the database variables in the backend process environment, then start the API:
 
 ```bash
 cd backend
 mvn spring-boot:run
 ```
 
-In another terminal, install and start the frontend:
+In another terminal:
 
 ```bash
 cd frontend
@@ -110,59 +150,73 @@ npm ci
 npm run dev
 ```
 
-The frontend runs at `http://localhost:5173` and the API at `http://localhost:8080`.
+The frontend runs at `http://localhost:5173`; the API runs at `http://localhost:8080`.
+
+Useful unauthenticated diagnostics:
+
+- `GET http://localhost:8080/api/health`
+- `GET http://localhost:8080/api/readiness`
+- `GET http://localhost:8080/actuator/health`
+- `GET http://localhost:8080/actuator/info`
 
 ## Docker Compose
 
-After copying `.env.example` to `.env`, build and start the application:
+After configuring `.env`, build and start the complete application:
 
 ```bash
 docker compose up --build -d
 docker compose ps
 ```
 
-The Docker frontend is available at `http://localhost:3000` and the API at `http://localhost:8080`.
+- Frontend: `http://localhost:3000`
+- API: `http://localhost:8080`
 
-Start the optional monitoring services with:
-
-```bash
-docker compose --profile monitoring up --build -d
-```
-
-Prometheus is exposed on `http://localhost:9090` and Grafana on `http://localhost:3001`.
-
-Stop the stack without deleting persisted volumes:
+Check readiness:
 
 ```bash
-docker compose --profile monitoring down
+curl --fail http://localhost:8080/api/readiness
+curl --fail http://localhost:3000/healthz
 ```
 
-## Testing and builds
+Stop containers without deleting database data:
 
-Run the backend test suite:
+```bash
+docker compose down
+```
+
+To deliberately remove local database data, run `docker compose down --volumes` only when that data is no longer needed.
+
+## Testing
+
+Backend tests:
 
 ```bash
 cd backend
 mvn test
 ```
 
-Run frontend unit and integration tests, then create a production build:
+Frontend unit and integration tests:
 
 ```bash
 cd frontend
 npm ci
 npm test -- --run
+```
+
+Production frontend build:
+
+```bash
 VITE_API_BASE_URL=https://api.example.invalid npm run build
 ```
 
-On PowerShell, set the build variable with:
+PowerShell equivalent:
 
 ```powershell
 $env:VITE_API_BASE_URL = "https://api.example.invalid"
 npm run build
 ```
 
-Install the Playwright Chromium browser once and run the browser test:
+Browser tests:
 
 ```bash
 cd frontend
@@ -170,22 +224,28 @@ npx playwright install chromium
 npm run test:e2e
 ```
 
-The Playwright configuration starts its own Vite development server on `http://127.0.0.1:4173`.
+The Playwright configuration starts an isolated Vite server on `http://127.0.0.1:4173` and uses mocked API responses for deterministic public-discovery tests.
 
-Validate the monitoring configuration and Docker Compose model from the repository root:
+Infrastructure and recovery script validation:
 
 ```powershell
 ./scripts/validate-infrastructure.ps1
-docker compose --profile monitoring config --quiet
+./scripts/test-database-recovery-tools.ps1
+./scripts/test-release-tools.ps1
 ```
 
-## Known limitations
+## Operational scripts
 
-- Checkout supports cash on delivery only; there is no online payment provider integration.
-- Products accept a single image URL; image upload and multi-image galleries are not implemented.
-- The frontend can select and create addresses during checkout, but it has no standalone address-management page.
-- Vendor application and administrator category management are available through the API but do not have frontend management screens.
-- Vendor store profile editing and customer profile/password management are not implemented in the frontend.
-- The Playwright suite currently covers a single mocked public-discovery flow; broader browser-level customer, vendor, and administrator journeys remain to be added.
-- No development users or administrator account are seeded automatically.
+The `scripts/` directory contains explicit PowerShell commands for database backup, restore, disposable recovery verification, staging deployment, release manifests, and smoke testing. Review script parameters before running commands against a non-local database.
 
+## Known limitations and future improvements
+
+- Checkout supports cash on delivery only.
+- Products use a single external image URL; file upload and image galleries are intentionally out of scope.
+- The local rate limiter protects one application instance and is not intended for horizontally scaled deployments.
+- Vendor store profile editing and customer password-change/reset flows are not implemented in the frontend.
+- Email verification, notifications, returns, refunds, tax calculation, and shipping-provider integrations are not implemented.
+- Playwright coverage focuses on public discovery; authenticated customer, vendor, and administrator browser journeys are covered primarily by frontend integration and backend workflow tests.
+- No sample marketplace data is seeded automatically.
+
+These limitations are deliberate to keep the project focused on a reliable marketplace core without introducing payment services, distributed infrastructure, or operational complexity that the current scope does not require.

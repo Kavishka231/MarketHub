@@ -23,7 +23,7 @@ try {
 
     Assert-Checksum -Path $result.ManifestPath | Out-Null
     $manifest = Get-Content -LiteralPath $result.ManifestPath -Raw | ConvertFrom-Json
-    if ($manifest.gitSha -ne "abcdef1234567890" -or $manifest.migrationVersion -ne "11") {
+    if ($manifest.gitSha -ne "abcdef1234567890" -or $manifest.migrationVersion -ne "12") {
         throw "Release manifest did not preserve the intended SHA or migration version."
     }
     if ($manifest.artifacts.Count -ne 2 -or $manifest.sboms.Count -ne 2) {

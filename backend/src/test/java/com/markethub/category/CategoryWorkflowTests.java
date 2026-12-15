@@ -65,6 +65,22 @@ class CategoryWorkflowTests {
     }
 
     @Test
+    void adminListingIncludesActiveAndInactiveCategories() throws Exception {
+        User admin = createUser("category-list-admin@example.com", UserRole.ADMIN);
+        createCategory("Active", "active", true);
+        createCategory("Archived", "archived", false);
+
+        mockMvc.perform(get("/api/admin/categories")
+                        .header("Authorization", bearerToken(admin)))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.length()").value(2))
+                .andExpect(jsonPath("$[0].name").value("Active"))
+                .andExpect(jsonPath("$[0].active").value(true))
+                .andExpect(jsonPath("$[1].name").value("Archived"))
+                .andExpect(jsonPath("$[1].active").value(false));
+    }
+
+    @Test
     void adminCanCreateCategoryWithNormalizedNameAndGeneratedSlug() throws Exception {
         User admin = createUser("category-admin@example.com", UserRole.ADMIN);
 
