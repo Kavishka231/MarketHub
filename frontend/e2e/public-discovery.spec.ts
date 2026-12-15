@@ -25,7 +25,7 @@ test("public discovery loads and preserves marketplace navigation", async ({ pag
 
   await page.getByRole("link", { name: "Explore all products" }).click();
   await expect(page).toHaveURL(/\/products$/);
-  await expect(page.getByRole("heading", { name: /products/i })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Find products" })).toBeVisible();
 });
 
 test("category shortcuts open the selected public category", async ({ page }) => {
