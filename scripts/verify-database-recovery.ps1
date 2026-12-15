@@ -4,7 +4,7 @@ param(
     [string]$RecoveryDatabase = "markethub_recovery",
     [string]$DatabaseHost = "localhost",
     [int]$DatabasePort = 5432,
-    [string]$DatabaseUser = "postgres",
+    [string]$DatabaseUser = $(if ($env:DB_USERNAME) { $env:DB_USERNAME } else { "postgres" }),
     [string]$BackupDirectory = (Join-Path $PSScriptRoot "..\backups\recovery-verification")
 )
 
